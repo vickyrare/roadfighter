@@ -1,5 +1,5 @@
 #LINK_DIRECTORIES ( ${DIRECTX9}/Lib/x86 )
-ADD_LIBRARY (math SHARED mathAll )
+ADD_LIBRARY (math STATIC mathAll)
 USE_COMMON(math)
 
 install(TARGETS math RUNTIME DESTINATION . COMPONENT applications)

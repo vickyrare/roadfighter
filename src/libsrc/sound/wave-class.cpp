@@ -22,20 +22,54 @@ WaveClass::~WaveClass()
 
 Logical WaveClass::create(const char* fileName)
 {
-	free();
-	resource = no;
-
-	FILE *sndFile = fopen(fileName, "r");
-	fseek(sndFile, 0, SEEK_END);
-	imageLen = ftell(sndFile);
-	fseek(sndFile, 0, SEEK_SET);
-	imageData = new BYTE[imageLen];
-	if(!imageData)
+	if(resource)
 	{
+		fprintf(stderr, "WC: create called with resource flag for '%s'. Returning no.\n", fileName);
 		return no;
 	}
 
-	fread(imageData, imageLen, 1, sndFile);
+	free();
+	resource = no;
+
+	fprintf(stderr, "WC: Attempting fopen for '%s'\n", fileName);
+	FILE *sndFile = fopen(fileName, "rb"); // Use "rb" for binary files
+	if (!sndFile) {
+		fprintf(stderr, "WC: fopen failed for '%s'. GetLastError: %d\n", fileName, GetLastError());
+		return no;
+	}
+	fprintf(stderr, "WC: fopen succeeded for '%s'\n", fileName);
+
+	fseek(sndFile, 0, SEEK_END);
+	imageLen = ftell(sndFile);
+	fprintf(stderr, "WC: ftell for '%s' returned imageLen: %ld\n", fileName, imageLen);
+	fseek(sndFile, 0, SEEK_SET);
+
+	if (imageLen <= 0) { // Handle empty or invalid file size
+		fprintf(stderr, "WC: Invalid imageLen (%ld) for '%s'. Closing file.\n", imageLen, fileName);
+		fclose(sndFile);
+		return no;
+	}
+	
+	imageData = new BYTE[imageLen];
+	if(!imageData)
+	{
+		fprintf(stderr, "WC: new BYTE[%ld] failed for '%s'. GetLastError: %d\n", imageLen, fileName, GetLastError());
+		fclose(sndFile);
+		return no;
+	}
+	fprintf(stderr, "WC: Allocated %ld bytes for imageData for '%s'\n", imageLen, fileName);
+
+	fprintf(stderr, "WC: Reading %ld bytes into imageData for '%s'\n", imageLen, fileName);
+	size_t bytesRead = fread(imageData, 1, imageLen, sndFile);
+	if (bytesRead != imageLen) {
+		fprintf(stderr, "WC: fread failed for '%s'. Expected %ld bytes, read %ld. GetLastError: %d\n", fileName, imageLen, bytesRead, GetLastError());
+		delete []imageData; // Clean up allocated memory
+		imageData = NULL;
+		fclose(sndFile);
+		return no;
+	}
+	fprintf(stderr, "WC: fread succeeded for '%s'\n", fileName);
+	
 	fclose(sndFile);
 
 	return yes;

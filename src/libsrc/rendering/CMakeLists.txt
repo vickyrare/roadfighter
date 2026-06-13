@@ -1,6 +1,6 @@
 LINK_DIRECTORIES ( ${DIRECTX9}/Lib/x86 )
 
-ADD_LIBRARY (rendering SHARED rendering )
+ADD_LIBRARY (rendering STATIC rendering)
 
 USE_COMMON(rendering)
 USE_DIRECTX(rendering)

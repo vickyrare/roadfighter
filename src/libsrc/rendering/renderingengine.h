@@ -26,7 +26,7 @@
 
 
 
-bool bExclusive = true;
+inline bool bExclusive = true;
 
 //Global Handle to RenderingEngine
 #define RE RenderingEngine::getInstance()

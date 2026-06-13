@@ -19,8 +19,9 @@ void FrameRate::setSpeedFactor()
 {
   QueryPerformanceCounter(&currentTicks);
 
+  timeElapsed = (unsigned int)(((currentTicks.QuadPart - frameDelay.QuadPart) * 1000) / ticksPerSecond.QuadPart);
   //This frame's length out of desired length
-  speedFactor = (float)(currentTicks.QuadPart - frameDelay.QuadPart)/((float)ticksPerSecond.QuadPart / targetFPS);
+  speedFactor = (float)timeElapsed / (1000.0f / targetFPS);
   fps = targetFPS / speedFactor;
   if (speedFactor <= 0)
     speedFactor = 1;

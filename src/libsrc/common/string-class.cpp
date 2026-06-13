@@ -20,11 +20,14 @@ char* StringImpl::getPtr()
 
 StringImpl* StringImpl::clone(StringImpl* src)
 {
-	StringImpl* result = NULL;
-	if(!(src->isNull() && src->getLength() > 0)) {
-		result->str = new char[src->getLength() + 1];
-		strcpy(result->str,src->getPtr());
-		result->length = src->getLength();
+	if (src == NULL) return NULL;
+	StringImpl* result = new StringImpl();
+	if(src->str != NULL && src->length > 0) {
+		delete [] result->str;
+		result->str = new char[src->length + 1];
+		strncpy_s(result->str, src->length + 1, src->str, src->length);
+		result->str[src->length] = '\0';
+		result->length = src->length;
 	}
 	return result;
 }
@@ -36,37 +39,41 @@ int String::isNull()
 
 String& String::operator=(const char* src)
 {
-	if(_str != NULL)
+	StringImpl* newImpl = new StringImpl(src);
+	if(_str != NULL) {
 		delete _str;
-	_str = new StringImpl(src);
+	}
+	_str = newImpl;
 	return *this;
 }
 
 String& String::operator=(const String& src)
 {
-	if(strcmp(_str->getPtr(),src._str->getPtr()) == 0)
-		return *this;
-		
-	char *tmp = new char[src._str->getLength() + 1];
-	strcpy(tmp,src._str->getPtr());
-	if(_str != NULL)
+	if (this == &src) return *this;
+
+	StringImpl* newImpl = new StringImpl(src._str->getPtr());
+	if(_str != NULL) {
 		delete _str;
-	_str = new StringImpl(tmp);
-	delete []tmp;
+	}
+	_str = newImpl;
 	return *this;
 }
 
 String& String::operator+(const char* src)
 {
-	if(!_str->isNull() && src != NULL)
-	{
-		char *tmp =new char[_str->getLength() + strlen(src) + 1];
-		strcpy(tmp,_str->getPtr());
-		strcat(tmp,src);
-		delete _str;
-		_str = new StringImpl(tmp);
-		delete []tmp;
-	}
+	size_t currentLen = _str->getLength();
+	size_t srcLen = (src != NULL) ? strlen(src) : 0;
+	size_t newLen = currentLen + srcLen;
+
+	char* tmp = new char[newLen + 1];
+	strncpy_s(tmp, newLen + 1, _str->getPtr(), currentLen);
+	strncat_s(tmp, newLen + 1, src, srcLen);
+	tmp[newLen] = '\0';
+
+	delete _str;
+	_str = new StringImpl(tmp);
+	delete []tmp;
+
 	return *this;
 }
 
@@ -74,9 +81,15 @@ String& String::operator+(const String& src)
 {
 	if(!_str->isNull() && !src._str->isNull())
 		{
-			char *tmp =new char[_str->getLength() + src._str->getLength() + 1];
-			strcpy(tmp,_str->getPtr());
-			strcat(tmp,src._str->getPtr());
+			size_t currentLen = _str->getLength();
+			size_t srcLen = src._str->getLength();
+			size_t newLen = currentLen + srcLen;
+
+			char *tmp =new char[newLen + 1];
+			strncpy_s(tmp, newLen + 1, _str->getPtr(), currentLen);
+			strncat_s(tmp, newLen + 1, src._str->getPtr(), srcLen);
+			tmp[newLen] = '\0';
+
 			delete _str;
 			_str = new StringImpl(tmp);
 			delete []tmp;

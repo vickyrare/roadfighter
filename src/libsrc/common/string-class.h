@@ -23,26 +23,34 @@ public:
 
 	StringImpl(const char* _str)
 	{
-		int length;
-		if(_str == NULL)
-			return;
+		if(_str == NULL) {
+			str = new char[1];
+			str[0] = '\0';
+			length = 0;
+		}
 		else {
 			length = strlen(_str);
-			if( length> -1) {
-				str = new char[length + 1];
-				strcpy(str,_str);
-				this->length = length;
-			}
+			str = new char[length + 1];
+			strncpy_s(str, length + 1, _str, length);
+			str[length] = '\0';
+			this->length = length;
 		}
 	}
 
-	StringImpl(StringImpl& _str)
+	StringImpl(const StringImpl& _str)
 	{
-		if(_str.isNull())
-			str = _str.str;
-		else {
-			str = _str.str;
-			length= _str.length;
+		if(_str.str != NULL && _str.length > 0)
+		{
+			str = new char[_str.length + 1];
+			strncpy_s(str, _str.length + 1, _str.str, _str.length);
+			str[_str.length] = '\0';
+			length = _str.length;
+		}
+		else
+		{
+			str = new char[1];
+			str[0] = '\0';
+			length = 0;
 		}
 	}
 

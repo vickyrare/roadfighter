@@ -69,6 +69,7 @@ Logical RoadFighter::resourcesAreTampered()
 }
 void RoadFighter::init()
 {
+	FR->init(60.0f);
 	titleScreen = new Screen(ImageInfo("Title Screen", ROADFIGHTER_IMAGES_DIR, "titlescreen.bmp"), VP->buffer, 0, 0, 256, 224);
 	titleScreen->setWaitForKeyPress(yes);
 
@@ -109,7 +110,7 @@ void RoadFighter::showTitleScreen()
 {
 	if(!OSM->isPlaying(ROADFIGHTER_TITLE_SOUND))
 	{
-		OSM->play(ROADFIGHTER_TITLE_SOUND, yes, yes);
+		//OSM->play(ROADFIGHTER_TITLE_SOUND, yes, yes);
 	}
 
 	//clear everything
@@ -548,29 +549,28 @@ void RoadFighter::processNextFrame()
 	// The wise C++ programmer would put these nasty static variables in
 	// a nice class.
 
-	static DWORD currTick = 0;        // time right now
-	static DWORD lastUpdate = 0;      // previous time
 	static DWORD lastDraw = 0;        // last time the game rendered
 	static bool runFullSpeed = false; // set to true if you want to run full speed
 
-	// Figure how much time has passed since the last time
-	currTick = timeGetTime();
+	FR->setSpeedFactor(); // Always call setSpeedFactor first to update all timing related parameters
 
-	updateGameLogic(currTick - lastUpdate);
-	lastUpdate = currTick;
+	updateGameLogic(FR->getTimeElapsed()); // Pass time elapsed directly from FR
 
 	// It is time to draw ?
-	if( runFullSpeed || ( (currTick - lastDraw) > SCREEN_REFRESH_RATE) )
+	if( runFullSpeed || ( (FR->getTimeElapsed() + lastDraw) > SCREEN_REFRESH_RATE) )
 	{
 		if(paint())
 		{
 			// record the last successful paint
-			lastDraw = currTick;
+			lastDraw = FR->getTimeElapsed();
 		}
 	}
 
-	//return S_OK;
-
+	// Re-enable frame pacing - using FR->getTimeElapsed()
+	DWORD frameTime = FR->getTimeElapsed();
+	if (frameTime < (1000 / FR->targetFPS)) {
+		Sleep((1000 / FR->targetFPS) - frameTime);
+	}
 }
 
 void RoadFighter::updateGameLogic(unsigned int ms)
@@ -735,9 +735,9 @@ void RoadFighter::VPBufferToDXBuffer()
 	RECT dstRect;
 	dstRect.top = screenTopLeft.getY();
 	dstRect.left = screenTopLeft.getX();
-	dstRect.bottom = (dstRect.top + 224 * 2);
-	dstRect.right = (dstRect.left + 256 * 2);
-	RE->DDrawBack->Blt(&dstRect,VP->buffer,NULL,DDBLTFAST_WAIT | DDBLT_KEYSRC,&RE->ddbltfx);
+	dstRect.bottom = (dstRect.top + 224); // No scaling
+	dstRect.right = (dstRect.left + 256); // No scaling
+	RE->DDrawBack->Blt(&dstRect,VP->buffer,NULL,DDBLTFAST_WAIT,&RE->ddbltfx); // No color keying
 }
 
 void RoadFighter::renderFrame()
@@ -777,31 +777,30 @@ void RoadFighter::renderFrame()
 		}
 
 		//displaying FPS
-		double FPS = 50.0;
-		//LONGLONG myTimeElapsed = frameTimer->getTicks();
+		static int frames = 0;
+		static double fps = 0.0;
+		static Timer *fps_timer = NULL;
 
-		//	if(timeElapsedFrame < (1000 / FPS))
-		//	{
-		//		LONGLONG sleepInterval = (1000.0 / FPS) - timeElapsedFrame;
-		//		//	RenderingEngine::outputText(100,500,C_WHITE,sleepInterval,10,15);
-		//		Sleep(sleepInterval+100);
-		//	}
-
-		int timeElapsed = frameTimer->getTicks();
-		int frames = 0;
-		if(timeElapsed / 1000.0 > 1000.0)
+		if(fps_timer == NULL)
 		{
-			frames = 0;
-			double fps = frames / (timeElapsed / 1000.0);
-		//	RenderingEngine::outputText(VP->buffer, 205, 180, C_WHITE, "FPS", 5, 9);
-		//	RenderingEngine::outputText(VP->buffer, 225, 200, C_WHITE, timeElapsed, 5, 14, "%03d");
+			fps_timer = new Timer();
+			fps_timer->start();
+		}
+		
+		int fps_timeElapsed = fps_timer->getTicks();
 
-			//RenderingEngine::outputText(100,400,C_WHITE,fps,10,15);
-			//RenderingEngine::outputText(100,500,C_WHITE,frame,10,15);
-			frameTimer->start();
+		if(fps_timeElapsed / 1000.0 > 1.0) // Update FPS every second
+		{
+			fps = (double)frames / (fps_timeElapsed / 1000.0);
+			frames = 0;
+			fps_timer->start();
 		}
 		else
+		{
 			frames++;
+		}
+		RenderingEngine::outputText(VP->buffer, 205, 180, C_WHITE, "FPS", 5, 9);
+		RenderingEngine::outputText(VP->buffer, 225, 200, C_WHITE, (int)fps, 5, 14, "%03d");
 	}
 	VPBufferToDXBuffer();
 }
@@ -810,7 +809,7 @@ Logical RoadFighter::paint()
 {
 	if(!draw() || !present())
 	{
-		// insert code to handle drawing problems hereÖsuch as mode changes…
+		// insert code to handle drawing problems hereï¿½such as mode changesï¿½
 		return no;
 	}
 

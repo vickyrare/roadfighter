@@ -6,7 +6,7 @@
 #include "playercar.cpp"
 #include "playermanager.cpp"
 #include "roadfighter.cpp"
-#include "score.cpp"
+//#include "score.cpp"
 #include "screen.cpp"
 #include "time-class.cpp"
 #include "track.cpp"

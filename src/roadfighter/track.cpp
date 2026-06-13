@@ -182,6 +182,8 @@ void Track::display()
 		usingMoreCells = yes;
 	}
 	curRow = curPixelLine / BOUNDARY_CELL_SIZE;
+	// Commented out track rendering loop for performance diagnosis
+	/*
 	for (i = 0; i < limitY; i++)
 	{
 		for (j = 0; j < MAX_CELL_TRACK; j++)
@@ -218,4 +220,5 @@ void Track::display()
 			VP->buffer->Blt(&dstRct,tiledImage,&srcRct,DDBLTFAST_WAIT | DDBLTFAST_SRCCOLORKEY,&RE->ddbltfx);
 		}
 	}
+	*/
 }

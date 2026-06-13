@@ -1,4 +1,4 @@
-//'EI'£A‰OyxO Eugene Olafsen(AA)æE™o'MFC Programming with Visual C++ 6 Unleashed' 
+//'EI'ï¿½Aï¿½OyxO Eugene Olafsen(AA)ï¿½Eï¿½o'MFC Programming with Visual C++ 6 Unleashed' 
 //May.8 
 //----------------------------------------------------------------- 
 // MMIO Objects 
@@ -196,7 +196,7 @@ inline void CMMIO::Open(const char* pszFileName, DWORD dwOpenFlags)
 	m_hmmio = ::mmioOpen((char*)pszFileName, NULL, dwOpenFlags);
 }
 
-void CMMIO::Open(CMMMemoryIOInfo &mmioinfo)
+inline void CMMIO::Open(CMMMemoryIOInfo &mmioinfo)
 {
 	m_hmmio = ::mmioOpen(NULL, &mmioinfo, MMIO_READWRITE);
 }
